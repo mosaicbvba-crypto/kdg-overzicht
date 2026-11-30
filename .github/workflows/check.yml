@@ -1,0 +1,35 @@
+name: Controleer Canvas en rooster
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+concurrency:
+  group: check
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Controleren en meldingen sturen
+        env:
+          TZ: Europe/Brussels
+          CANVAS_TOKEN: ${{ secrets.CANVAS_TOKEN }}
+          TIMEEDIT_ICS: ${{ secrets.TIMEEDIT_ICS }}
+          DATA_PASSPHRASE: ${{ secrets.DATA_PASSPHRASE }}
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+          SITE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+        run: python scripts/check.py
+      - name: Gegevens opslaan
+        run: |
+          git config user.name "kdg-bot"
+          git config user.email "kdg-bot@users.noreply.github.com"
+          git add docs/data.enc docs/meta.json
+          if git diff --cached --quiet; then echo "niets te committen"; else git commit -m "gegevens bijgewerkt" && git pull --rebase -q && git push; fi

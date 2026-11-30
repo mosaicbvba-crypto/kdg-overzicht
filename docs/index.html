@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<title>KdG Overzicht</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="KdG">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<style>
+:root{--bg:#f2f4f8;--card:#fff;--line:#e2e6ee;--ink:#1b2333;--muted:#6a7389;--red:#d64545;--orange:#e08a1e;--blue:#2f6fdb;--green:#2e9e6b;--purple:#7a5bd6;--grey:#b4bac8;--side:#14213d;--chip:#eceff5}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1424;--card:#182036;--line:#26304d;--ink:#e8ecf6;--muted:#93a0bd;--chip:#232c47;--grey:#4b5675}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--side);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) 16px 10px;display:flex;align-items:center;gap:10px}
+header h1{font-size:18px;margin:0;flex:1}
+header small{display:block;font-weight:400;font-size:11px;color:#aeb9d6}
+.hbtn{background:#2b4380;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-size:14px}
+main{padding:12px 14px calc(88px + env(safe-area-inset-bottom));max-width:760px;margin:0 auto}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:6}
+nav button{flex:1;background:none;border:0;padding:8px 0 7px;color:var(--muted);font-size:11px;position:relative}
+nav button span{display:block;font-size:20px;line-height:24px}
+nav button.on{color:var(--blue);font-weight:600}
+nav .b{position:absolute;top:3px;left:55%;background:var(--red);color:#fff;border-radius:9px;font-size:10px;min-width:17px;padding:1px 4px}
+h2{font-size:15px;margin:18px 2px 6px;display:flex;gap:8px;align-items:baseline}
+h2 small{color:var(--muted);font-weight:400;font-size:12px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
+.tile{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;border-top:4px solid var(--c)}
+.tile b{display:block;font-size:26px;color:var(--c)}.tile.z b{color:var(--muted)}
+.tile span{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--c,var(--blue));border-radius:12px;padding:9px 12px;margin:7px 0;display:flex;gap:10px}
+.card .t{flex:1;min-width:0}.card .ti{font-weight:600;word-wrap:break-word}.card .s{color:var(--muted);font-size:12.5px}
+.card .x{white-space:pre-wrap;font-size:13.5px;margin-top:5px;color:var(--ink);opacity:.85}
+.card .r{text-align:right;font-size:12px;color:var(--c);font-weight:600;white-space:nowrap}.card .r i{display:block;font-style:normal;color:var(--muted);font-weight:400;font-size:11px}
+.card.dim .ti{color:var(--muted);font-weight:500}
+.act{display:inline-block;background:var(--chip);color:var(--ink);border:0;border-radius:8px;padding:6px 10px;font-size:13px;margin:6px 6px 0 0;text-decoration:none}
+.note{color:var(--muted);font-style:italic;padding:6px 2px}
+.bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:4px 0}
+select,input{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:9px 10px;font-size:15px;max-width:100%}
+.seg button{background:var(--chip);color:var(--muted);border:0;border-radius:9px;padding:7px 12px;font-size:13px}.seg button.on{background:var(--blue);color:#fff}
+.banner{background:#fff1e0;color:#7a4a00;border-radius:10px;padding:9px 12px;margin:8px 0;font-size:13px}
+.lock{max-width:420px;margin:12vh auto;padding:0 20px;text-align:center}
+.lock input{width:100%;margin:14px 0}.lock button{width:100%;background:var(--blue);color:#fff;border:0;border-radius:10px;padding:12px;font-size:16px}
+.err{color:var(--red);min-height:22px;font-size:13px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+"use strict";
+const TZ = "Europe/Brussels", ITER = 200000;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ls = {get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } },
+            set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }};
+const DAYS = ["zondag","maandag","dinsdag","woensdag","donderdag","vrijdag","zaterdag"];
+const MON = ["jan","feb","mrt","apr","mei","jun","jul","aug","sep","okt","nov","dec"];
+const key = d => new Date(d).toLocaleDateString("sv-SE", {timeZone: TZ});
+const hm = d => new Date(d).toLocaleTimeString("nl-BE", {timeZone: TZ, hour: "2-digit", minute: "2-digit"});
+const dayParts = d => { const [y, m, dd] = key(d).split("-").map(Number); return {y, m, d: dd, wd: new Date(Date.UTC(y, m - 1, dd)).getUTCDay()}; };
+const dayName = d => { const p = dayParts(d); return `${DAYS[p.wd]} ${p.d} ${MON[p.m - 1]}`; };
+const addDays = (k, n) => { const [y, m, d] = k.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+const todayKey = () => key(new Date());
+function relDue(d) {
+  const ms = new Date(d) - new Date(), a = Math.abs(ms), days = Math.floor(a / 864e5), hrs = Math.max(1, Math.floor(a / 36e5));
+  const t = days >= 1 ? days + " d" : hrs + " u";
+  return ms < 0 ? t + " te laat" : "over " + t;
+}
+function fmtDue(d) {
+  const k = key(d), t = todayKey();
+  if (k === t) return "Vandaag " + hm(d);
+  if (k === addDays(t, 1)) return "Morgen " + hm(d);
+  if (k === addDays(t, -1)) return "Gisteren " + hm(d);
+  const p = dayParts(d); return `${DAYS[p.wd].slice(0, 2)} ${p.d} ${MON[p.m - 1]} ${hm(d)}`;
+}
+
+// ---------- ontsleutelen
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decrypt(blob, pw) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  const k = await crypto.subtle.deriveKey({name: "PBKDF2", salt: b64(blob.salt), iterations: ITER, hash: "SHA-256"}, base,
+    {name: "AES-GCM", length: 256}, false, ["decrypt"]);
+  const pt = await crypto.subtle.decrypt({name: "AES-GCM", iv: b64(blob.iv)}, k, b64(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+
+// ---------- toestand
+let D = null, page = ls.get("page", "home"), course = ls.get("course", "Alle vakken");
+let hideGeneral = ls.get("hideGeneral", false), done = new Set(ls.get("done", [])), open = new Set(), weekOff = 0, newsFilter = "all", openCourses = new Set();
+let status = "";
+
+async function load(showPw) {
+  let pw = ls.get("pw", "");
+  if (location.hash.startsWith("#p=")) { pw = decodeURIComponent(location.hash.slice(3)); ls.set("pw", pw); history.replaceState(null, "", location.pathname); }
+  if (!pw) return lock("");
+  status = "Laden…"; paint();
+  let blob = null;
+  try { const r = await fetch("data.enc?t=" + Date.now(), {cache: "no-store"}); if (!r.ok) throw 0; blob = await r.json(); ls.set("blob", blob); }
+  catch { blob = ls.get("blob", null); status = "Offline - oude gegevens"; }
+  if (!blob) { status = "Nog geen gegevens. Probeer later opnieuw."; return paint(); }
+  try { D = await decrypt(blob, pw); status = ""; }
+  catch { ls.set("pw", ""); return lock("Wachtwoord klopt niet."); }
+  paint();
+}
+function lock(msg) {
+  $("#app").innerHTML = `<div class="lock"><h1>KdG Overzicht</h1><p>Voer je wachtwoord in (eenmalig op dit toestel).</p>
+  <input id="pw" type="password" placeholder="Wachtwoord" autocomplete="off"><div class="err">${esc(msg)}</div><button id="go">Openen</button></div>`;
+  const go = () => { ls.set("pw", $("#pw").value.trim()); load(); };
+  $("#go").onclick = go; $("#pw").onkeydown = e => e.key === "Enter" && go();
+}
+
+// ---------- afgeleid
+const okCourse = c => (course === "Alle vakken" || c === course) && !(hideGeneral && D.general.includes(c));
+function derive() {
+  const now = new Date(), tk = todayKey();
+  const open_ = D.todo.filter(t => okCourse(t.course) && !done.has(t.uid));
+  const late = open_.filter(t => new Date(t.due) < now);
+  const upc = open_.filter(t => new Date(t.due) >= now);
+  const ann = D.anns.filter(a => okCourse(a.course));
+  const unread = ann.filter(a => a.unread && !done.has(a.uid));
+  const grades = D.grades.filter(g => okCourse(g.course) && !done.has(g.uid));
+  return {now, tk, open: open_, late, upc, ann, unread, grades,
+    week: upc.filter(t => key(t.due) < addDays(tk, 8)), finished: D.todo.filter(t => okCourse(t.course) && done.has(t.uid))};
+}
+function lessonsOn(k) {
+  const L = D.schedule.filter(e => key(e.start) === k && !e.info).map(e => ({...e, src: "rooster"}));
+  const C = D.events.filter(e => key(e.start) === k && okCourse(e.course)).map(e => ({...e, src: "canvas"}));
+  return L.concat(C).sort((a, b) => new Date(a.start) - new Date(b.start));
+}
+
+// ---------- bouwstenen
+function card({title, color = "var(--blue)", sub = "", extra = "", right = "", meta = "", url = "", acts = "", dim = false, click = ""}) {
+  return `<div class="card ${dim ? "dim" : ""}" style="--c:${color}" ${click ? `data-click="${esc(click)}"` : ""}>
+  <div class="t"><div class="ti">${esc(title)}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}${extra ? `<div class="x">${esc(extra)}</div>` : ""}${acts}
+  </div>${right || meta ? `<div class="r">${esc(right)}<i>${esc(meta).replace(/\n/g, "<br>")}</i></div>` : ""}</div>`;
+}
+const act = (label, id) => `<button class="act" data-act="${esc(id)}">${label}</button>`;
+const link = (label, url) => `<a class="act" href="${esc(url)}" target="_blank" rel="noopener">${label}</a>`;
+const todoCard = (t, isDone = false) => {
+  const ms = new Date(t.due) - new Date();
+  const color = isDone ? "var(--green)" : ms < 0 ? "var(--red)" : ms < 1728e5 ? "var(--orange)" : "var(--blue)";
+  const kind = {quiz: "Quiz", discussion_topic: "Discussie", assignment: "Opdracht"}[t.kind] || "Taak";
+  return card({title: t.title, color, sub: t.course, right: isDone ? "" : relDue(t.due), meta: fmtDue(t.due) + "\n" + kind, dim: isDone,
+    acts: act(isDone ? "↺ Terugzetten" : "✓ Klaar", "done:" + t.uid) + link("Openen", t.url)});
+};
+const lessonCard = e => {
+  const now = new Date(), run = new Date(e.start) <= now && now <= new Date(e.end), past = new Date(e.end) < now;
+  const color = run ? "var(--green)" : past ? "var(--grey)" : e.src === "rooster" ? "var(--blue)" : "var(--orange)";
+  return card({title: e.title, color, sub: [e.location ? "📍 " + e.location : "", e.src === "canvas" ? e.course : ""].filter(Boolean).join("   "),
+    right: run ? "NU BEZIG" : "", meta: e.allday ? "hele dag" : hm(e.start) + "–" + hm(e.end), dim: past});
+};
+const annCard = (a, hideCourse = false) => {
+  const isNew = a.unread && !done.has(a.uid), op = open.has(a.uid), dd = new Date(a.date);
+  const acts = op ? link("Openen in Canvas", a.url) + (isNew ? act("✓ Gezien", "done:" + a.uid) : done.has(a.uid) ? act("↺ Weer ongelezen", "done:" + a.uid) : "") : "";
+  return card({title: (isNew ? "● " : "") + a.title, color: isNew ? "var(--purple)" : "var(--grey)", sub: hideCourse ? "" : a.course,
+    extra: op ? a.full : a.preview, right: op ? "▲" : "▼", meta: `${dayParts(a.date).d} ${MON[dayParts(a.date).m - 1]} ${hm(a.date)}`, acts, click: "ann:" + a.uid});
+};
+const heading = (t, n, color) => `<h2 style="color:${color || "var(--ink)"}">${esc(t)}${n !== undefined && n !== "" ? `<small>${esc(n)}</small>` : ""}</h2>`;
+const note = t => `<div class="note">${esc(t)}</div>`;
+const tile = (n, label, color, go) => `<div class="tile ${n ? "" : "z"}" style="--c:${color}" data-go="${go}"><b>${n}</b><span>${label}</span></div>`;
+function filters() {
+  const opts = ["Alle vakken", ...D.courses].map(c => `<option ${c === course ? "selected" : ""}>${esc(c)}</option>`).join("");
+  return `<div class="bar"><select id="course">${opts}</select><label style="font-size:13px;color:var(--muted)"><input type="checkbox" id="gen" ${hideGeneral ? "checked" : ""}> Verberg algemene cursussen</label></div>`;
+}
+
+// ---------- pagina's
+function pHome(X) {
+  const L = lessonsOn(X.tk), Lt = lessonsOn(addDays(X.tk, 1));
+  let h = `<div class="tiles">${tile(X.late.length, "Te laat", "var(--red)", "todo")}${tile(X.week.length, "Deadlines (7 dagen)", "var(--orange)", "todo")}
+  ${tile(X.unread.length + D.msgs.length, "Ongelezen nieuws", "var(--purple)", "news")}${tile(L.length, "Lessen vandaag", "var(--blue)", "week")}</div>`;
+  h += heading("Vandaag", "", "var(--blue)") + (L.length ? L.map(lessonCard).join("") : note("Geen lessen vandaag."));
+  h += X.upc.filter(t => key(t.due) === X.tk).map(t => todoCard(t)).join("");
+  h += heading("Morgen") + (Lt.length ? Lt.map(lessonCard).join("") : note("Geen lessen morgen."));
+  if (X.late.length) h += heading("Te laat", X.late.length, "var(--red)") + X.late.slice(0, 5).map(t => todoCard(t)).join("");
+  const soon = X.upc.filter(t => key(t.due) !== X.tk).slice(0, 5);
+  h += heading("Binnenkort", "", "var(--orange)") + (soon.length ? soon.map(t => todoCard(t)).join("") : note("Geen deadlines in zicht."));
+  if (D.msgs.length) h += card({title: D.msgs.length + " ongelezen bericht(en) in Canvas", color: "var(--purple)", sub: D.msgs.slice(0, 2).map(m => m.subject).join("; ")});
+  const main = X.ann.filter(a => !D.general.includes(a.course));
+  let sh = main.filter(a => a.unread && !done.has(a.uid)).slice(0, 4);
+  for (const a of main) { if (sh.length >= 6) break; if (!sh.includes(a)) sh.push(a); }
+  sh.sort((a, b) => new Date(b.date) - new Date(a.date));
+  h += heading("Nieuws van je vakken", X.unread.length ? X.unread.length + " ongelezen" : "", "var(--purple)") + (sh.length ? sh.map(a => annCard(a)).join("") : note("Geen aankondigingen."));
+  if (X.grades.length) h += heading("Nieuwe resultaten", X.grades.length, "var(--green)") + X.grades.slice(0, 3).map(g => card({title: g.title, color: "var(--green)", sub: g.course, meta: fmtDue(g.date)})).join("");
+  return h;
+}
+function pTodo(X) {
+  const groups = [["Te laat", "var(--red)", X.late], ["Vandaag", "var(--orange)", X.upc.filter(t => key(t.due) === X.tk)],
+    ["Morgen", "var(--orange)", X.upc.filter(t => key(t.due) === addDays(X.tk, 1))],
+    ["Rest van de week", "var(--blue)", X.upc.filter(t => key(t.due) >= addDays(X.tk, 2) && key(t.due) < addDays(X.tk, 8))],
+    ["Later", "var(--muted)", X.upc.filter(t => key(t.due) >= addDays(X.tk, 8))]];
+  let h = filters(), n = 0;
+  for (const [t, c, l] of groups) if (l.length) { h += heading(t, l.length, c) + l.map(x => todoCard(x)).join(""); n += l.length; }
+  if (!n) h += note("Niets openstaand. 🎉");
+  if (X.finished.length) h += heading("Afgevinkt", X.finished.length, "var(--green)") + X.finished.map(t => todoCard(t, true)).join("");
+  return h;
+}
+function pWeek(X) {
+  const wd = dayParts(X.tk).wd, monday = addDays(X.tk, -((wd + 6) % 7) + weekOff * 7);
+  let h = `<div class="bar"><button class="hbtn" data-act="wk:-1">◀</button><button class="hbtn" data-act="wk:0">Deze week</button><button class="hbtn" data-act="wk:1">▶</button></div>`;
+  for (let i = 0; i < 7; i++) {
+    const k = addDays(monday, i), L = lessonsOn(k), dues = D.todo.filter(t => key(t.due) === k && !done.has(t.uid) && okCourse(t.course));
+    h += heading(dayName(k + "T12:00:00") + (k === X.tk ? "  · vandaag" : ""), "", k === X.tk ? "var(--blue)" : "");
+    if (!L.length && !dues.length) h += note("Geen lessen.");
+    h += L.map(lessonCard).join("") + dues.map(t => card({title: "Deadline: " + t.title, color: "var(--orange)", sub: t.course, meta: hm(t.due)})).join("");
+  }
+  return h;
+}
+function pNews(X) {
+  const lst = newsFilter === "unread" ? X.unread : X.ann;
+  let h = filters() + `<div class="bar seg"><button class="${newsFilter === "unread" ? "on" : ""}" data-act="nf:unread">Ongelezen (${X.unread.length})</button><button class="${newsFilter === "all" ? "on" : ""}" data-act="nf:all">Alle (${X.ann.length})</button></div>`;
+  if (D.msgs.length) h += heading("Berichten", D.msgs.length, "var(--purple)") + D.msgs.slice(0, 5).map(m => card({title: m.subject, color: "var(--purple)", extra: m.preview})).join("");
+  if (!lst.length) h += note(newsFilter === "unread" ? "Alles gelezen. 👍" : "Geen aankondigingen.");
+  const by = {}; lst.forEach(a => (by[a.course || "Overig"] ||= []).push(a));
+  for (const c of Object.keys(by).sort((a, b) => (D.general.includes(a) - D.general.includes(b)) || a.localeCompare(b))) {
+    const it = by[c], nn = it.filter(a => a.unread && !done.has(a.uid)).length, lim = newsFilter === "unread" || openCourses.has(c) ? 999 : 6;
+    h += heading(c, `${it.length} aankondiging${it.length === 1 ? "" : "en"}${nn ? " · " + nn + " ongelezen" : ""}`, D.general.includes(c) ? "var(--muted)" : "");
+    h += it.slice(0, lim).map(a => annCard(a, true)).join("");
+    if (it.length > lim) h += `<button class="act" data-act="more:${esc(c)}">Toon alle ${it.length} ▼</button>`;
+  }
+  return h;
+}
+
+// ---------- tekenen
+function paint() {
+  if (!D) { $("#app").innerHTML = `<header><h1>KdG Overzicht</h1></header><main>${note(status || "Laden…")}</main>`; return; }
+  const X = derive();
+  const body = {home: pHome, todo: pTodo, week: pWeek, news: pNews}[page](X);
+  const badge = {todo: X.late.length + X.week.length, news: X.unread.length + D.msgs.length};
+  const nav = [["home", "🏠", "Overzicht"], ["todo", "✅", "Te doen"], ["week", "📅", "Rooster"], ["news", "📣", "Nieuws"]]
+    .map(([k, i, l]) => `<button class="${page === k ? "on" : ""}" data-go="${k}"><span>${i}</span>${l}${badge[k] ? `<em class="b" style="font-style:normal;${k === "todo" && !X.late.length ? "background:var(--orange)" : ""}">${badge[k]}</em>` : ""}</button>`).join("");
+  const gen = new Date(D.generated), hr = new Date().getHours();
+  const hi = (hr < 12 ? "Goedemorgen" : hr < 18 ? "Goedemiddag" : "Goedenavond") + (D.name ? ", " + D.name.split(" ")[0] : "");
+  const scroll = window.scrollY;
+  $("#app").innerHTML = `<header><h1>${esc(hi)}<small>${esc(status || "Laatste wijziging: " + fmtDue(D.generated))}</small></h1><button class="hbtn" data-act="reload">↻</button></header>
+  ${D.errors && D.errors.length ? `<main style="padding-bottom:0"><div class="banner">⚠ ${esc(D.errors.join(" · "))}</div></main>` : ""}<main>${body}</main><nav>${nav}</nav>`;
+  window.scrollTo(0, scroll);
+  const c = $("#course"); if (c) c.onchange = () => { course = c.value; ls.set("course", course); paint(); };
+  const g = $("#gen"); if (g) g.onchange = () => { hideGeneral = g.checked; ls.set("hideGeneral", hideGeneral); paint(); };
+}
+document.addEventListener("click", e => {
+  const go = e.target.closest("[data-go]"), a = e.target.closest("[data-act]"), c = e.target.closest("[data-click]");
+  if (go) { page = go.dataset.go; ls.set("page", page); weekOff = 0; window.scrollTo(0, 0); return paint(); }
+  if (a) {
+    const [k, v] = [a.dataset.act.split(":")[0], a.dataset.act.slice(a.dataset.act.indexOf(":") + 1)];
+    if (k === "reload") return load();
+    if (k === "done") { done.has(v) ? done.delete(v) : done.add(v); ls.set("done", [...done]); }
+    if (k === "wk") weekOff = v === "0" ? 0 : weekOff + Number(v);
+    if (k === "nf") newsFilter = v;
+    if (k === "more") openCourses.add(v);
+    return paint();
+  }
+  if (c && !e.target.closest("a")) { const v = c.dataset.click.slice(4); open.has(v) ? open.delete(v) : open.add(v); paint(); }
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden && D) load(); });
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+load();
+</script>
+</body>
+</html>
